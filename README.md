@@ -48,7 +48,7 @@ public IEnumerable<WeatherForecast> Get()
 }
 ```
 
-For MinimalAPI **.NET 7+**
+For MinimalAPI **.NET 10+**
 
 ```csharp
 app.MapGet("/weatherforecast", () =>
@@ -73,7 +73,7 @@ public IEnumerable<WeatherForecast> Get(int id)
 }
 ```
 
-For MinimalAPI **.NET 7+**
+For MinimalAPI **.NET 10+**
 
 ```csharp
 app.MapGet("/weatherforecast/{id}", (int id) =>
@@ -99,7 +99,7 @@ public IEnumerable<WeatherForecast> Get(int id, string name, [FromQuery] List<st
 }
 ```
 
-For MinimalAPI **.NET 7+**
+For MinimalAPI **.NET 10+**
 
 ```csharp
 app.MapGet("/weatherforecast/{id}", (int id, string name, string family) =>

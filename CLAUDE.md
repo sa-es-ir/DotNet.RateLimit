@@ -61,7 +61,7 @@ Key concepts:
 
 ## Multi-targeting
 
-The library targets `netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0` with framework-conditional package references in the `.csproj`. Feature gates matter when editing:
+The library targets `netstandard2.0;netstandard2.1;net10.0;net11.0` with framework-conditional package references in the `.csproj`. Feature gates matter when editing:
 
 - Minimal-API support (`EndPointExtensions.WithRateLimiter`) is `#if NET7_0_OR_GREATER`.
 - `RateLimitEndPointFilter` is `#if NET8_0_OR_GREATER`.
@@ -79,5 +79,5 @@ Tests use **xUnit + Xunit.DependencyInjection + Shouldly**. `Startup`/`StartupRe
 
 ## CI / Release
 
-- `azure-pipelines.yml` — PR/CI build + test on .NET 8/9/10 SDKs (this is the badge build).
+- `azure-pipelines.yml` — PR/CI build + test on .NET 10/11 SDKs (this is the badge build).
 - `.github/workflows/package.yml` — manual (`workflow_dispatch`) release that uses GitVersion, packs, and pushes to GitHub Packages.
