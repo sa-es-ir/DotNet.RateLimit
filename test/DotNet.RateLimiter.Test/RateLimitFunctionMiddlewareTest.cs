@@ -7,6 +7,8 @@ using DotNet.RateLimiter.ActionFilters;
 using DotNet.RateLimiter.Functions;
 using DotNet.RateLimiter.Models;
 using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
 
@@ -116,6 +118,20 @@ public class RateLimitFunctionMiddlewareTest
         var body = await new StreamReader(response.Body).ReadToEndAsync();
         body.ShouldContain("\"Message\":\"Rate limit Exceeded\"");
         body.ShouldContain("\"Code\":429");
+    }
+
+    [Fact]
+    public void Middleware_ResolvesAsSingleton_WithScopeValidation()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddRateLimitService(new ConfigurationBuilder().Build());
+        services.AddSingleton<RateLimitFunctionMiddleware>(); //what UseMiddleware<T>() registers
+
+        using var provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+        provider.GetRequiredService<RateLimitFunctionMiddleware>().ShouldNotBeNull();
     }
 
     public class DecoratedFunctionTarget
