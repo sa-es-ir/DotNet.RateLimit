@@ -19,22 +19,16 @@ variables:
 
 steps:
 - task: UseDotNet@2
-  displayName: 'Use .NET 8 SDK'
-  inputs:
-    packageType: 'sdk'
-    version: '8.x'
-
-- task: UseDotNet@2
-  displayName: 'Use .NET 9 SDK'
-  inputs:
-    packageType: 'sdk'
-    version: '9.x'
-
-- task: UseDotNet@2
   displayName: 'Use .NET 10 SDK'
   inputs:
     packageType: 'sdk'
     version: '10.x'
+
+- task: UseDotNet@2
+  displayName: 'Use .NET 11 SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '11.x'
 
 - script: dotnet --list-sdks
   displayName: 'List installed .NET SDKs'
