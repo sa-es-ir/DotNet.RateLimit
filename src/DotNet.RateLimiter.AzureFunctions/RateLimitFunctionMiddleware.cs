@@ -6,6 +6,7 @@ using DotNet.RateLimiter.Utilities;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Azure.Functions.Worker.Middleware;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
@@ -28,16 +29,15 @@ public class RateLimitFunctionMiddleware : IFunctionsWorkerMiddleware
     private static readonly ConcurrentDictionary<string, IReadOnlyList<RateLimit>> _attributeCache = new();
 
     private readonly IOptions<RateLimitOptions> _options;
-    private readonly IRateLimitCoordinator _rateLimitCoordinator;
     private readonly ILogger<RateLimitFunctionMiddleware> _logger;
 
+    //the worker registers middleware as a singleton, so only singleton-safe services are injected here;
+    //the scoped IRateLimitCoordinator is resolved per invocation from context.InstanceServices
     public RateLimitFunctionMiddleware(
         IOptions<RateLimitOptions> options,
-        IRateLimitCoordinator rateLimitCoordinator,
         ILogger<RateLimitFunctionMiddleware> logger)
     {
         _options = options;
-        _rateLimitCoordinator = rateLimitCoordinator;
         _logger = logger;
     }
 
@@ -152,6 +152,7 @@ public class RateLimitFunctionMiddleware : IFunctionsWorkerMiddleware
             if (attributes.Count == 0)
                 return false;
 
+            var rateLimitCoordinator = context.InstanceServices.GetRequiredService<IRateLimitCoordinator>();
             var rateLimitContext = BuildRateLimitContext(context, request, _options.Value);
             foreach (var attribute in attributes)
             {
@@ -163,7 +164,7 @@ public class RateLimitFunctionMiddleware : IFunctionsWorkerMiddleware
                     QueryParams = attribute.QueryParams
                 };
 
-                if (!await _rateLimitCoordinator.CheckRateLimitAsync(rateLimitContext, rateLimitParams))
+                if (!await rateLimitCoordinator.CheckRateLimitAsync(rateLimitContext, rateLimitParams))
                 {
                     await WriteRateLimitResponse(context, request, _options.Value);
                     return true;

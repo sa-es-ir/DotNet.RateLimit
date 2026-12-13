@@ -50,8 +50,7 @@ public class RedisTestContainer : IAsyncDisposable
 
     public RedisTestContainer()
     {
-        _redisContainer = new RedisBuilder()
-            .WithImage("redis:7.4")
+        _redisContainer = new RedisBuilder("redis:7.4")
             .Build();
     }
 
