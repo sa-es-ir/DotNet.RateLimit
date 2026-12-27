@@ -1,0 +1,17 @@
+<Project>
+
+	<!-- nuget.org does not render HTML: pack a copy of README.md with the centred header converted to Markdown. -->
+	<Target Name="PackNuGetReadme" BeforeTargets="_GetPackageFiles" Condition="'$(PackageReadmeFile)' != ''">
+		<PropertyGroup>
+			<_NuGetReadme>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)README.md</_NuGetReadme>
+			<_ReadmeText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\README.md'))</_ReadmeText>
+			<_ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(_ReadmeText), '&lt;p align=.*&lt;/p&gt;', '![DotNetRateLimiter](https://raw.githubusercontent.com/sa-es-ir/DotNet.RateLimit/main/rate-limit-300.png)'))</_ReadmeText>
+			<_ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(_ReadmeText), '&lt;/?div.*&gt;', ''))</_ReadmeText>
+		</PropertyGroup>
+		<WriteLinesToFile File="$(_NuGetReadme)" Lines="$([MSBuild]::Escape($(_ReadmeText)))" Overwrite="true" />
+		<ItemGroup>
+			<None Include="$(_NuGetReadme)" Pack="true" PackagePath="\" />
+		</ItemGroup>
+	</Target>
+
+</Project>
