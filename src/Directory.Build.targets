@@ -1,16 +1,30 @@
 <Project>
 
-	<!-- nuget.org does not render HTML: pack a copy of README.md with the centred header converted to Markdown. -->
+	<!-- nuget.org does not render HTML: pack a copy of README.md with the centred header converted to Markdown.
+	     Inline C#, because MSBuild on Linux rewrites backslashes in text passed through properties and items. -->
+	<UsingTask TaskName="ConvertReadme" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Source Required="true" />
+			<Destination Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System.IO" />
+			<Using Namespace="System.Text.RegularExpressions" />
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				var text = File.ReadAllText(Source);
+				text = Regex.Replace(text, "<p align=.*</p>", "![DotNetRateLimiter](https://raw.githubusercontent.com/sa-es-ir/DotNet.RateLimit/main/rate-limit-300.png)");
+				File.WriteAllText(Destination, Regex.Replace(text, "</?div.*>", ""));
+			]]></Code>
+		</Task>
+	</UsingTask>
+
 	<Target Name="PackNuGetReadme" BeforeTargets="_GetPackageFiles" Condition="'$(PackageReadmeFile)' != ''">
 		<PropertyGroup>
-			<_NuGetReadme>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)README.md</_NuGetReadme>
-			<_ReadmeText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\README.md'))</_ReadmeText>
-			<_ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(_ReadmeText), '&lt;p align=.*&lt;/p&gt;', '![DotNetRateLimiter](https://raw.githubusercontent.com/sa-es-ir/DotNet.RateLimit/main/rate-limit-300.png)'))</_ReadmeText>
-			<_ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(_ReadmeText), '&lt;/?div.*&gt;', ''))</_ReadmeText>
+			<_NuGetReadme>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)README.md</_NuGetReadme>
 		</PropertyGroup>
-		<WriteLinesToFile File="$(_NuGetReadme)" Lines="$([MSBuild]::Escape($(_ReadmeText)))" Overwrite="true" />
+		<ConvertReadme Source="$(MSBuildThisFileDirectory)../README.md" Destination="$(_NuGetReadme)" />
 		<ItemGroup>
-			<None Include="$(_NuGetReadme)" Pack="true" PackagePath="\" />
+			<None Include="$(_NuGetReadme)" Pack="true" PackagePath="/" />
 		</ItemGroup>
 	</Target>
 
