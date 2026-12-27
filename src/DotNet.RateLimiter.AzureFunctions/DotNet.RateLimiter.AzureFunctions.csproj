@@ -15,8 +15,13 @@
 		<RepositoryType>git</RepositoryType>
 		<RepositoryUrl>https://github.com/sa-es-ir/DotNet.RateLimit</RepositoryUrl>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Description>Azure Functions isolated worker middleware for DotNetRateLimiter: apply [RateLimit] to HttpTrigger functions</Description>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="DotNet.RateLimiter.Test" />

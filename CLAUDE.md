@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `DotNetRateLimiter` is a NuGet library (`PackageId: DotNetRateLimiter`) that rate-limits ASP.NET Core requests at the **filter** level rather than the middleware level. The motivating idea: middleware affects every request, but MVC action filters and minimal-API endpoint filters let you limit only specific critical endpoints. Storage is in-memory by default, or Redis when a connection string is configured (recommended for distributed apps).
 
+A second package, `DotNetRateLimiter.AzureFunctions` (`src/DotNet.RateLimiter.AzureFunctions`), applies the same `[RateLimit]` attribute to Azure Functions **isolated worker** HttpTrigger functions. It is separate so the core package does not depend on the Functions Worker.
+
 ## Commands
 
 ```bash
@@ -18,15 +20,20 @@ dotnet test test/DotNet.RateLimiter.Test/DotNet.RateLimiter.Test.csproj
 # Run a single test by name
 dotnet test test/DotNet.RateLimiter.Test/DotNet.RateLimiter.Test.csproj --filter "FullyQualifiedName~InMemoryRateLimitTest"
 
-# Pack the NuGet package
+# Pack the NuGet packages
 dotnet pack src/DotNet.RateLimiter/DotNet.RateLimiter.csproj -c Release
+dotnet pack src/DotNet.RateLimiter.AzureFunctions/DotNet.RateLimiter.AzureFunctions.csproj -c Release
+
+# Run the demos (both use project references)
+dotnet run --project demo/DotNet.RateLimiter.Demo
+cd demo/DotNet.RateLimiter.AzureFunctions.Demo && func start   # needs Azure Functions Core Tools
 ```
 
 The Redis tests (`RedisRateLimitTest`) spin up a real Redis 7.4 container via **Testcontainers**, so Docker must be running for the full suite to pass.
 
 ## Architecture
 
-Request flow is identical for MVC and minimal API; only the entry point differs. Both funnel into a single `IRateLimitCoordinator` that builds a key and delegates the counting decision to an `IRateLimitService`.
+Request flow is the same for MVC, minimal API and Azure Functions; only the entry point differs. All funnel into a single `IRateLimitCoordinator` that builds a key and delegates the counting decision to an `IRateLimitService`.
 
 ```
 MVC:          [RateLimit] attribute (RateLimitFilterFactory.cs, class "RateLimit")
@@ -37,7 +44,11 @@ Minimal API:  .WithRateLimiter(opts) (EndPointExtensions.cs)
               → RateLimitEndPointFilter (IEndpointFilter)
               → IRateLimitCoordinator.CheckRateLimitAsync(EndpointFilterInvocationContext, ...)
 
-Both:         RateLimitCoordinator → IRateLimitService.HasAccessAsync(key, periodInSec, limit)
+Functions:    RateLimitFunctionMiddleware (IFunctionsWorkerMiddleware, AzureFunctions package)
+              → reads [RateLimit] from the function method by reflection
+              → IRateLimitCoordinator.CheckRateLimitAsync(FunctionRateLimitContext, ...)
+
+All:          RateLimitCoordinator → IRateLimitService.HasAccessAsync(key, periodInSec, limit)
                                       → InMemoryRateLimitService  OR  RedisRateLimitService
 ```
 
@@ -55,13 +66,20 @@ Key concepts:
   - `InMemoryRateLimitService` — `IMemoryCache` + `AsyncKeyedLocker<string>` (registered as singleton) to serialize per-key access. Note the off-by-one: it rejects when `++entry.Total >= limit`.
   - `RedisRateLimitService` — atomic `INCR` + conditional `EXPIRE` via an inlined Lua script (set TTL only on first hit). Rejects when `count > limit`.
 
+- **Azure Functions middleware** (`RateLimitFunctionMiddleware.cs`, namespace `DotNet.RateLimiter.Functions`):
+  - Works with `ConfigureFunctionsWorkerDefaults` only; with `ConfigureFunctionsWebApplication` requests pass through unlimited.
+  - The worker registers middleware as a singleton, so the scoped `IRateLimitCoordinator` must be resolved per invocation from `context.InstanceServices`, never injected in the constructor.
+  - Honors `PeriodInSec`, `Limit`, `RouteParams` and `QueryParams`; ignores `BodyParams` and `Scope`. Only attributes on the function method are read, not on the class.
+  - The client IP comes only from the `IpHeaderName` header (there is no connection address). With no IP and no client id, the request is allowed and a warning is logged, so callers never share one bucket.
+  - `FunctionRateLimitContext` and its coordinator overload live in the core package, for all targets.
+
 - **DI registration** is in `ServiceCollectionExtension.cs`. `AddRateLimitService(config)` auto-selects Redis vs in-memory based on whether `RateLimitOption:RedisConnection` is set (`RateLimitOptions.HasRedis`). Two overloads accept an existing `IConnectionMultiplexer` or `IDatabase` and use `TryAdd*` so they reuse the app's existing Redis connection instead of creating a new one (see `USAGE_EXISTING_REDIS.md`).
 
 - **Response shaping.** `RateLimitResponseBuilder.BuildResponse` produces the 429 body. Default is `{"message":..., "code":...}`; if `RateLimitOptions.ResponseStructure` is set it does placeholder substitution for `$(ErrorMessage)` and `$(HttpStatusCode)`.
 
 ## Multi-targeting
 
-The library targets `netstandard2.0;netstandard2.1;net8.0;net10.0;net11.0` with framework-conditional package references in the `.csproj`. Feature gates matter when editing:
+The core library targets `netstandard2.0;netstandard2.1;net8.0;net10.0;net11.0` with framework-conditional package references in the `.csproj`. The AzureFunctions package targets `net8.0;net10.0;net11.0` only. Feature gates matter when editing:
 
 - Minimal-API support (`EndPointExtensions.WithRateLimiter`) is `#if NET7_0_OR_GREATER`.
 - `RateLimitEndPointFilter` is `#if NET8_0_OR_GREATER`.
@@ -80,4 +98,4 @@ Tests use **xUnit + Xunit.DependencyInjection + Shouldly**. `Startup`/`StartupRe
 ## CI / Release
 
 - `azure-pipelines.yml` — PR/CI build + test on .NET 8/10/11 SDKs (this is the badge build).
-- `.github/workflows/package.yml` — manual (`workflow_dispatch`) release that uses GitVersion, packs, and pushes to GitHub Packages.
+- `.github/workflows/package.yml` — manual (`workflow_dispatch`) release that uses GitVersion, packs both packages with the same version, and pushes to GitHub Packages.

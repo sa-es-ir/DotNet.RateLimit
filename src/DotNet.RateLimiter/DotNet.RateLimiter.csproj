@@ -16,8 +16,13 @@
 		<RepositoryType>git</RepositoryType>
 		<RepositoryUrl>https://github.com/sa-es-ir/DotNet.RateLimit</RepositoryUrl>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Description>DotNet Rate Limit for control request rate on Action or Controller and MinimalApi, it supports in-memory cache and redis</Description>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="DotNet.RateLimiter.Test" />

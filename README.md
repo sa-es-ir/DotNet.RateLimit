@@ -1,12 +1,9 @@
-<p align="center"><img src="rate-limit.webp" width="300"></p>
-
-<div align="center">
+![DotNetRateLimiter](https://raw.githubusercontent.com/sa-es-ir/DotNet.RateLimit/main/rate-limit.webp)
 
 [![Build Status](https://dev.azure.com/SaeedDevOps/Top_Engineering/_apis/build/status%2Fsa-es-ir.DotNet.RateLimit?branchName=main)](https://dev.azure.com/SaeedDevOps/Top_Engineering/_build/latest?definitionId=4&branchName=main)
 [![NuGet](https://img.shields.io/nuget/v/DotNetRateLimiter.svg)](https://www.nuget.org/packages/DotNetRateLimiter/)
 [![NuGet](https://img.shields.io/nuget/dt/DotNetRateLimiter.svg)](https://www.nuget.org/packages/DotNetRateLimiter/)
 [![GitHub stars](https://img.shields.io/github/stars/SaeedEsmaeelinejad/DotNet.RateLimit.svg)](https://github.com/SaeedEsmaeelinejad/DotNet.RateLimit/stargazers)
-</div>
 
 # DotNetRateLimiter
 
@@ -14,6 +11,8 @@ This is a RateLimit that works with ActionFilters and EndPointFilters! An approa
 for a specific Action, Controller, or minimal endpoint. The idea behind this solution is to solve the middleware problem
 because the [Middlewares](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/middleware/?view=aspnetcore-6.0)
 affects all requests, but with filters, you can limit some of the critical endpoints.
+
+It also supports `HttpTrigger` functions in **Azure Functions** (isolated worker) through the separate `DotNetRateLimiter.AzureFunctions` package, see [Using with Azure Functions](https://github.com/sa-es-ir/DotNet.RateLimit#using-with-azure-functions-isolated-worker).
 
 Rate Limit uses **In-Memory** cache by default, but if you set up a **Redis** connection, it will use Redis. It is
 recommended to use Redis for checking the rate limit in distributed applications. By default, it limits the IP
@@ -221,7 +220,7 @@ var database = multiplexer.GetDatabase();
 builder.Services.AddRateLimitService(builder.Configuration, database);
 ```
 
-📖 **[Read more about using existing Redis connections](USAGE_EXISTING_REDIS.md)**
+📖 **[Read more about using existing Redis connections](https://github.com/sa-es-ir/DotNet.RateLimit/blob/main/USAGE_EXISTING_REDIS.md)**
 
 ### Custom configuration
 
