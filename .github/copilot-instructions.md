@@ -6,8 +6,10 @@ Always reference these instructions first and fallback to search or bash command
 ## Working Effectively
 
 ### Install Required .NET Versions
-Always install the .NET 11.0 SDK and the .NET 10.0 runtime components first (tests run on net10.0 and net11.0):
+Always install the .NET 11.0 SDK and the .NET 8.0 and 10.0 runtime components first (tests run on net8.0, net10.0 and net11.0):
 - `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 11.0`
+- `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 8.0 --runtime dotnet`
+- `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 8.0 --runtime aspnetcore`
 - `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0 --runtime dotnet`
 - `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0 --runtime aspnetcore`
 - `export PATH="$HOME/.dotnet:$PATH"` (required for each terminal session)
@@ -41,8 +43,8 @@ Always install the .NET 11.0 SDK and the .NET 10.0 runtime components first (tes
 
 ### Project Structure
 The repository contains:
-- `src/DotNet.RateLimiter/` - Main library project (multi-targets: netstandard2.0, netstandard2.1, net10.0, net11.0)
-- `test/DotNet.RateLimiter.Test/` - Unit tests (targets net10.0, net11.0)
+- `src/DotNet.RateLimiter/` - Main library project (multi-targets: netstandard2.0, netstandard2.1, net8.0, net10.0, net11.0)
+- `test/DotNet.RateLimiter.Test/` - Unit tests (targets net8.0, net10.0, net11.0)
 - `demo/DotNet.RateLimiter.Demo/` - Demo web application (targets net10.0)
 - `DotNet.RateLimit.slnx` - Solution file with all projects
 
@@ -69,8 +71,8 @@ The repository contains:
 
 ### Build Requirements
 - .NET 11.0 SDK required for building all targets
-- .NET 10.0 and 11.0 runtimes required for running tests
-- Multi-target build supports: netstandard2.0, netstandard2.1, net10.0, net11.0
+- .NET 8.0, 10.0 and 11.0 runtimes required for running tests
+- Multi-target build supports: netstandard2.0, netstandard2.1, net8.0, net10.0, net11.0
 
 ### Rate Limiting Features Tested
 - IP-based rate limiting (default)
@@ -84,7 +86,7 @@ The repository contains:
 - Custom response structures with placeholders (`$(ErrorMessage)`, `$(HttpStatusCode)`)
 
 ### Key Features
-- **ActionFilters and EndpointFilters**: Works with both traditional controllers and minimal APIs (.NET 10+)
+- **ActionFilters and EndpointFilters**: Works with both traditional controllers and minimal APIs (.NET 8+)
 - **Redis Support**: Use existing Redis connections or create new ones via configuration
 - **Flexible Rate Limiting**: Based on IP, Client ID, route params, query params, or body params
 - **Custom Response Structures**: Customize JSON error responses when rate limits are exceeded
@@ -129,7 +131,7 @@ Test summary: total: 66, failed: 0, succeeded: 66, skipped: 0
 
 ### Troubleshooting
 - If restore fails with "NETSDK1045": Install .NET 11.0 SDK using the commands above
-- If tests fail with "Microsoft.AspNetCore.App not found": Install ASP.NET Core 10.0 runtime
+- If tests fail with "Microsoft.AspNetCore.App not found": Install the ASP.NET Core 8.0 and 10.0 runtimes
 - If demo app redirects to HTTPS: Use https://localhost:7196 endpoints instead of http://localhost:5196
 - Always use `export PATH="$HOME/.dotnet:$PATH"` if .NET commands are not found
 - Build warnings about nullable reference types are expected and do not affect functionality
@@ -173,7 +175,7 @@ public IActionResult Get(int id, string name, [FromQuery] List<string> family) {
 public IActionResult Update([FromBody] WeatherForecast forecast) { ... }
 ```
 
-**Minimal APIs (.NET 10+):**
+**Minimal APIs (.NET 8+):**
 ```csharp
 app.MapGet("/weatherforecast", () => Results.Ok())
    .WithRateLimiter(options => {
