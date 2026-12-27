@@ -1,4 +1,4 @@
-![DotNetRateLimiter](https://raw.githubusercontent.com/sa-es-ir/DotNet.RateLimit/main/rate-limit.webp)
+![DotNetRateLimiter](https://raw.githubusercontent.com/sa-es-ir/DotNet.RateLimit/main/rate-limit-300.png)
 
 [![Build Status](https://dev.azure.com/SaeedDevOps/Top_Engineering/_apis/build/status%2Fsa-es-ir.DotNet.RateLimit?branchName=main)](https://dev.azure.com/SaeedDevOps/Top_Engineering/_build/latest?definitionId=4&branchName=main)
 [![NuGet](https://img.shields.io/nuget/v/DotNetRateLimiter.svg)](https://www.nuget.org/packages/DotNetRateLimiter/)
