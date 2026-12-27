@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/demo/">
+    <Project Path="demo/DotNet.RateLimiter.AzureFunctions.Demo/DotNet.RateLimiter.AzureFunctions.Demo.csproj" />
     <Project Path="demo/DotNet.RateLimiter.Demo/DotNet.RateLimiter.Demo.csproj" />
   </Folder>
   <Folder Name="/src/">
